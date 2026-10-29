@@ -4,14 +4,21 @@ import (
 	"fmt"
 
 	"github.com/gin-gonic/gin"
+	Controllers "github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/controllers"
 )
 
 func main() {
+	// load config
+
+	// cfg := godotenv.Load(".env")
 
 	router := gin.Default()
 	router.GET("/hello", func(c *gin.Context) {
 		c.String(200, "Hello MagicStream")
 	})
+
+	// Movies Request
+	router.GET("/movies", Controllers.GetMovies())
 
 	if err := router.Run(":8090"); err != nil {
 		fmt.Println("Failed to start server..")
