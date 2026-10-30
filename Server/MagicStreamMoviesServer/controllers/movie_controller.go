@@ -82,6 +82,9 @@ func GetMovie() gin.HandlerFunc {
 	}
 }
 
+// Create a global validator instance so it caches struct info efficiently
+var validate = validator.New()
+
 func AddMovie() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(
@@ -91,32 +94,46 @@ func AddMovie() gin.HandlerFunc {
 		defer cancel()
 
 		var newMovie Models.Movie
-		//
+
+		// 1. Bind JSON body to the Movie struct
 		if err := c.ShouldBindJSON(&newMovie); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid Input"})
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Invalid request body (JSON binding failed): " + err.Error(),
+			})
 			return
 		}
 
-		validate := validator.New()
+		// 2. Perform Struct Validation directly using validator/v10
 		if err := validate.Struct(newMovie); err != nil {
+			// Extract specific field errors to see exactly what failed
+			var errorMessages []string
+
+			// Type-cast the error to validator.ValidationErrors
+			if validationErrs, ok := err.(validator.ValidationErrors); ok {
+				for _, e := range validationErrs {
+					errorMessages = append(errorMessages, e.StructField()+" failed on the '"+e.Tag()+"' tag")
+				}
+			} else {
+				errorMessages = append(errorMessages, err.Error())
+			}
+
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error":   "Validation failed",
+				"details": errorMessages,
+			})
+			return
+		}
+
+		// 3. Save to MongoDB if validation passes
+		result, err := movieCollection.InsertOne(ctx, newMovie)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error":   "Failed to add movie",
 				"details": err.Error(),
 			})
 			return
 		}
-		// Insert data
 
-		result, err := movieCollection.InsertOne(ctx, newMovie)
-
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error":   "Failed to add movie",
-				"details": err,
-			})
-			return
-
-		}
 		c.JSON(http.StatusCreated, result)
 	}
 }
