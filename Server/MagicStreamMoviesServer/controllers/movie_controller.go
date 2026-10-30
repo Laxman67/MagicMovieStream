@@ -47,3 +47,36 @@ func GetMovies() gin.HandlerFunc {
 		c.JSON(http.StatusOK, movies)
 	}
 }
+
+func GetMovie() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// parent := context.Background()
+		ctx, cancel := context.WithTimeout(
+			c.Request.Context(),
+			10*time.Second,
+		)
+		defer cancel()
+
+		// Get the Imdb_id from Params
+		movieId := c.Param("imdb_id")
+		if movieId == "" {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Movie ID is Required",
+			})
+			return
+		}
+
+		var movie Models.Movie
+		err := movieCollection.FindOne(ctx, bson.M{"imdb_id": movieId}).Decode(&movie)
+
+		if err != nil {
+			c.JSON(http.StatusNotFound, gin.H{
+				"error": "Movie not Found!",
+			})
+			return
+
+		}
+
+		c.JSON(http.StatusOK, movie)
+	}
+}
