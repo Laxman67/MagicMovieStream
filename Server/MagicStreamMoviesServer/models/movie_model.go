@@ -1,7 +1,5 @@
 package models
 
-import "go.mongodb.org/mongo-driver/v2/bson"
-
 type Genre struct {
 	GenreID   int    `bson:"genre_id" json:"genre_id"`
 	GenreName string `bson:"genre_name" json:"genre_name" validate="required,min=2,max=100"`
@@ -13,12 +11,12 @@ type Ranking struct {
 }
 
 type Movie struct {
-	Id          bson.ObjectID `bson:"_id" json:"_id"`
-	ImdbId      string        `bson:"imdb_id" json:"imdb_id" validate="required"`
-	Title       string        `bson:"title" json:"title" validate="required,min=2,max=500"`
-	PosterPath  string        `bson:"poster_path" json:"poster_path" validate="required,url"`
-	YoutubeID   string        `bson:"youtube_id" json:"youtube_id" validate="required"`
-	Genere      []Genre       `bson:"genre" json:"genre" validate="required,dive"`
-	AdminReview string        `bson:"admin_review" json:"admin_review" validate="required,dive"`
-	Ranking     Ranking       `bson:"ranking" json:"ranking" validate="required,dive"`
+	// Id          bson.ObjectID `bson:"_id" json:"_id"`
+	ImdbId      string  `bson:"imdb_id" json:"imdb_id" validate="required"`
+	Title       string  `bson:"title" json:"title" validate="required,min=2,max=500"`
+	PosterPath  string  `bson:"poster_path" json:"poster_path" validate="required,url"`
+	YoutubeID   string  `bson:"youtube_id" json:"youtube_id" validate="required"`
+	Genre       []Genre `bson:"genre" json:"genre" validate="required,dive"`          // Fixed typo (Genere -> Genre), dive is correct for slices
+	AdminReview string  `bson:"admin_review" json:"admin_review" validate="required"` // Removed invalid `,dive`
+	Ranking     Ranking `bson:"ranking" json:"ranking" validate="required"`           // Removed invalid `,dive`
 }

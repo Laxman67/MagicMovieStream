@@ -20,6 +20,7 @@ func main() {
 	// Movies Request
 	router.GET("/movies", Controllers.GetMovies())
 	router.GET("/movie/:imdb_id", Controllers.GetMovie())
+	router.POST("/movie", Controllers.AddMovie())
 
 	if err := router.Run(":8090"); err != nil {
 		fmt.Println("Failed to start server..")

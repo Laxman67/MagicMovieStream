@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/go-playground/validator/v10"
 	"github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/database"
 	Models "github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/models"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -78,5 +79,44 @@ func GetMovie() gin.HandlerFunc {
 		}
 
 		c.JSON(http.StatusOK, movie)
+	}
+}
+
+func AddMovie() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx, cancel := context.WithTimeout(
+			c.Request.Context(),
+			100*time.Second,
+		)
+		defer cancel()
+
+		var newMovie Models.Movie
+		//
+		if err := c.ShouldBindJSON(&newMovie); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid Input"})
+			return
+		}
+
+		validate := validator.New()
+		if err := validate.Struct(newMovie); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error":   "Validation failed",
+				"details": err.Error(),
+			})
+			return
+		}
+		// Insert data
+
+		result, err := movieCollection.InsertOne(ctx, newMovie)
+
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error":   "Failed to add movie",
+				"details": err,
+			})
+			return
+
+		}
+		c.JSON(http.StatusCreated, result)
 	}
 }
