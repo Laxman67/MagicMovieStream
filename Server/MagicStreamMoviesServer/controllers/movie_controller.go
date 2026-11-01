@@ -82,9 +82,6 @@ func GetMovie() gin.HandlerFunc {
 	}
 }
 
-// Create a global validator instance so it caches struct info efficiently
-var validate = validator.New()
-
 func AddMovie() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(

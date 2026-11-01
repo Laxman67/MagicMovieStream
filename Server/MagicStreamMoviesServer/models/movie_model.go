@@ -2,21 +2,21 @@ package models
 
 type Genre struct {
 	GenreID   int    `bson:"genre_id" json:"genre_id"`
-	GenreName string `bson:"genre_name" json:"genre_name" validate="required,min=2,max=100"`
+	GenreName string `bson:"genre_name" json:"genre_name" validate:"required,min=2,max=100"`
 }
 
 type Ranking struct {
-	RankingValue int    `bson:"ranking_value" json:"ranking_value" validate="required"`
-	RankingName  string `bson:"ranking_name" json:"ranking_name" validate="required"`
+	RankingValue int    `bson:"ranking_value" json:"ranking_value" validate:"required"`
+	RankingName  string `bson:"ranking_name" json:"ranking_name" validate:"required"`
 }
 
 type Movie struct {
 	// Id          bson.ObjectID `bson:"_id" json:"_id"`
-	ImdbId      string  `bson:"imdb_id" json:"imdb_id" validate="required"`
-	Title       string  `bson:"title" json:"title" validate="required,min=2,max=500"`
-	PosterPath  string  `bson:"poster_path" json:"poster_path" validate="required,url"`
-	YoutubeID   string  `bson:"youtube_id" json:"youtube_id" validate="required"`
-	Genre       []Genre `bson:"genre" json:"genre" validate="required,dive"`          // Fixed typo (Genere -> Genre), dive is correct for slices
-	AdminReview string  `bson:"admin_review" json:"admin_review" validate="required"` // Removed invalid `,dive`
-	Ranking     Ranking `bson:"ranking" json:"ranking" validate="required"`           // Removed invalid `,dive`
+	ImdbId      string  `bson:"imdb_id" json:"imdb_id" validate:"required"`
+	Title       string  `bson:"title" json:"title" validate:"required,min=2,max=500"`
+	PosterPath  string  `bson:"poster_path" json:"poster_path" validate:"required,url"`
+	YoutubeID   string  `bson:"youtube_id" json:"youtube_id" validate:"required"`
+	Genre       []Genre `bson:"genre" json:"genre" validate:"required,dive"`          // Fixed typo (Genere -> Genre), dive is correct for slices
+	AdminReview string  `bson:"admin_review" json:"admin_review" validate:"required"` // Removed invalid `,dive`
+	Ranking     Ranking `bson:"ranking" json:"ranking" validate:"required"`           // Removed invalid `,dive`
 }

@@ -22,6 +22,8 @@ func main() {
 	router.GET("/movie/:imdb_id", Controllers.GetMovie())
 	router.POST("/movie", Controllers.AddMovie())
 
+	router.POST("/user/register", Controllers.RegisterUser())
+
 	if err := router.Run(":8090"); err != nil {
 		fmt.Println("Failed to start server..")
 	} // listens on 0.0.0.0:8080 by default
