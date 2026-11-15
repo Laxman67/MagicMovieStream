@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/go-playground/validator/v10"
 	"github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/database"
 	Models "github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/models"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -101,22 +100,30 @@ func AddMovie() gin.HandlerFunc {
 		}
 
 		// 2. Perform Struct Validation directly using validator/v10
+		// if err := validate.Struct(newMovie); err != nil {
+		// 	// Extract specific field errors to see exactly what failed
+		// 	var errorMessages []string
+
+		// 	// Type-cast the error to validator.ValidationErrors
+		// 	if validationErrs, ok := err.(validator.ValidationErrors); ok {
+		// 		for _, e := range validationErrs {
+		// 			errorMessages = append(errorMessages, e.StructField()+" failed on the '"+e.Tag()+"' tag")
+		// 		}
+		// 	} else {
+		// 		errorMessages = append(errorMessages, err.Error())
+		// 	}
+
+		// 	c.JSON(http.StatusBadRequest, gin.H{
+		// 		"error":   "Validation failed",
+		// 		"details": errorMessages,
+		// 	})
+		// 	return
+		// }
+
 		if err := validate.Struct(newMovie); err != nil {
-			// Extract specific field errors to see exactly what failed
-			var errorMessages []string
-
-			// Type-cast the error to validator.ValidationErrors
-			if validationErrs, ok := err.(validator.ValidationErrors); ok {
-				for _, e := range validationErrs {
-					errorMessages = append(errorMessages, e.StructField()+" failed on the '"+e.Tag()+"' tag")
-				}
-			} else {
-				errorMessages = append(errorMessages, err.Error())
-			}
-
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error":   "Validation failed",
-				"details": errorMessages,
+				"details": err.Error(),
 			})
 			return
 		}

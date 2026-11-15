@@ -35,6 +35,7 @@ func RegisterUser() gin.HandlerFunc {
 
 		var user Models.User
 
+		// Body Liya from context c
 		if err := c.ShouldBindJSON(&user); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error": "Invalid Input Data!",
