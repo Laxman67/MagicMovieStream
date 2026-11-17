@@ -70,9 +70,11 @@ func RegisterUser() gin.HandlerFunc {
 		}
 
 		if count > 0 {
-			c.JSON(http.StatusConflict, gin.H{
+
+			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "User Already Exists!",
 			})
+			return
 		}
 
 		// Leverage user
