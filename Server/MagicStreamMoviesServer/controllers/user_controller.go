@@ -9,6 +9,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/database"
 	Models "github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/models"
+	"github.com/laxman67/MagicStreamMovies/Server/MagicStreamMoviesServer/MagicStreamMoviesServer/utils"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"golang.org/x/crypto/bcrypt"
@@ -93,6 +94,71 @@ func RegisterUser() gin.HandlerFunc {
 		}
 
 		c.JSON(http.StatusCreated, result)
+
+	}
+}
+
+func LoginUser() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var userLogin Models.UserLoginCredential
+
+		// Body Liya from context ctx
+		if err := c.ShouldBindJSON(&userLogin); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Invalid Input Data!",
+			})
+			return
+		}
+
+		var ctx, cancel = context.WithTimeout(context.Background(), 100*time.Second)
+		defer cancel()
+
+		var foundUser Models.User
+		err := userCollection.FindOne(ctx, bson.M{"email": userLogin.Email}).Decode(&foundUser)
+		if err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error": "Invalid email or password",
+			})
+			return
+		}
+
+		// If user found compare password
+		err = bcrypt.CompareHashAndPassword([]byte(foundUser.Password), []byte(userLogin.Password))
+		if err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error": "Invalid email or password",
+			})
+			return
+		}
+
+		// Generate Tokens
+
+		token, refreshToken, err := utils.GenerateAllTokens(foundUser.Email, foundUser.FirstName, foundUser.FirstName, foundUser.Role, foundUser.UserID)
+
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to generate tokens",
+			})
+			return
+		}
+		err = utils.UpdateAllTokensToDB(foundUser.UserID, token, refreshToken)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to update tokens",
+			})
+			return
+		}
+
+		c.JSON(http.StatusOK, Models.UserResponse{
+			UserID:         foundUser.UserID,
+			FirstName:      foundUser.FirstName,
+			LastName:       foundUser.LastName,
+			Email:          foundUser.Email,
+			Role:           foundUser.Role,
+			Token:          token,
+			RefreshToken:   refreshToken,
+			FavoriteGenres: foundUser.FavoriteGenres,
+		})
 
 	}
 }

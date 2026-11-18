@@ -23,6 +23,7 @@ func main() {
 	router.POST("/movie", Controllers.AddMovie())
 
 	router.POST("/user/register", Controllers.RegisterUser())
+	router.POST("/user/login", Controllers.LoginUser())
 
 	if err := router.Run(":8090"); err != nil {
 		fmt.Println("Failed to start server..")

@@ -22,3 +22,21 @@ type User struct {
 	RefreshToken   string  `json:"-" bson:"-"`
 	FavoriteGenres []Genre `json:"favourite_genres" bson:"favourite_genres" validate:"required,dive"`
 }
+
+type UserLoginCredential struct {
+	Email    string `json:"email" bson:"email" validate:"required,email"`
+	Password string `json:"password" bson:"password" validate:"required,min=6"`
+}
+
+// This is DTO -> This is Design pattern to transfer data btw softwares layers
+// such btw backend fE
+type UserResponse struct {
+	UserID         string  `json:"user_id"`
+	FirstName      string  `json:"first_name"`
+	LastName       string  `json:"last_name"`
+	Email          string  `json:"email"`
+	Role           string  `json:"role"`
+	Token          string  `json:"token"`
+	RefreshToken   string  `json:"refresh_token"`
+	FavoriteGenres []Genre `json:"favourite_genres"`
+}
